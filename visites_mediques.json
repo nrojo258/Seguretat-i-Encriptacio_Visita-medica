@@ -1,0 +1,30 @@
+[
+  {
+    "idVisita": 65,
+    "nomPacient": "2c3d27e49a23fb4bc49b515ae6e1548c",
+    "nomMetge": "laura",
+    "data": "2025-12-04",
+    "diagnostic": "5f039b4ef0058a1d652f13d612375a5b"
+  },
+  {
+    "idVisita": 12,
+    "nomPacient": "p/MOMLvy8GjkUf7K/5SCsQ\u003d\u003d",
+    "nomMetge": "pol",
+    "data": "2025-12-04",
+    "diagnostic": "Gt0b9XU3e3aXBa2A/I9CRA\u003d\u003d"
+  },
+  {
+    "idVisita": 1,
+    "nomPacient": "pCv9j0ReM/03cw9v6s7Ydg\u003d\u003d",
+    "nomMetge": "pol",
+    "data": "2025-12-04",
+    "diagnostic": "wRFv2EvDybML3ALVIYQeXQ\u003d\u003d"
+  },
+  {
+    "idVisita": 10,
+    "nomPacient": "P73AJvPPNAjukIeUPMUlDQ\u003d\u003d",
+    "nomMetge": "pol",
+    "data": "2025-12-01",
+    "diagnostic": "CGTOfspPBNk/yGaamgZwTA\u003d\u003d"
+  }
+]
