@@ -2,13 +2,7 @@ package Rojo.Nerea.dam.mp09.uf01.pr2.seguretat.model.repository;
 
 import Rojo.Nerea.dam.mp09.uf01.pr2.seguretat.model.domain.VisitaMedica;
 import Rojo.Nerea.dam.mp09.uf01.pr2.seguretat.model.domain.VisitaMedicaLog;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.reflect.TypeToken;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.lang.reflect.Type;
+import java.io.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -16,68 +10,115 @@ import java.util.List;
 
 public class VisitaMedicaJSONRepository {
     
-    private static final String VISITES_FILE = "visites_mediques.json";
-    private static final String LOGS_FILE = "visites_logs.json";
-    private Gson gson;
+    private static final String VISITES_FILE = "visites_mediques.txt";
+    private static final String LOGS_FILE = "visites_logs.txt";
+    private DateTimeFormatter dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE;
     
     public VisitaMedicaJSONRepository() {
-        GsonBuilder gsonBuilder = new GsonBuilder();
-        gsonBuilder.registerTypeAdapter(LocalDate.class, new LocalDateAdapter());
-        gsonBuilder.setPrettyPrinting();
-        this.gson = gsonBuilder.create();
+        // Constructor vacío - sin Gson
     }
     
     public void guardarVisita(VisitaMedica visita) throws IOException {
-        List<VisitaMedica> visites = obtenirTotesVisites();
-        visites.add(visita);
-        
-        try (FileWriter writer = new FileWriter(VISITES_FILE)) {
-            gson.toJson(visites, writer);
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(VISITES_FILE, true))) {
+            writer.write(visitaToString(visita));
+            writer.newLine();
         }
     }
     
     public void guardarLog(VisitaMedicaLog log) throws IOException {
-        List<VisitaMedicaLog> logs = obtenirTotsLogs();
-        logs.add(log);
-        
-        try (FileWriter writer = new FileWriter(LOGS_FILE)) {
-            gson.toJson(logs, writer);
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(LOGS_FILE, true))) {
+            writer.write(logToString(log));
+            writer.newLine();
         }
     }
     
     public List<VisitaMedica> obtenirTotesVisites() throws IOException {
-        try (FileReader reader = new FileReader(VISITES_FILE)) {
-            Type listType = new TypeToken<ArrayList<VisitaMedica>>(){}.getType();
-            List<VisitaMedica> visites = gson.fromJson(reader, listType);
-            return visites != null ? visites : new ArrayList<>();
-        } catch (IOException e) {
-            return new ArrayList<>();
+        List<VisitaMedica> visites = new ArrayList<>();
+        File file = new File(VISITES_FILE);
+        
+        if (!file.exists()) {
+            return visites;
         }
+        
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (!line.trim().isEmpty()) {
+                    VisitaMedica visita = stringToVisita(line);
+                    if (visita != null) {
+                        visites.add(visita);
+                    }
+                }
+            }
+        }
+        return visites;
     }
     
     public List<VisitaMedicaLog> obtenirTotsLogs() throws IOException {
-        try (FileReader reader = new FileReader(LOGS_FILE)) {
-            Type listType = new TypeToken<ArrayList<VisitaMedicaLog>>(){}.getType();
-            List<VisitaMedicaLog> logs = gson.fromJson(reader, listType);
-            return logs != null ? logs : new ArrayList<>();
-        } catch (IOException e) {
-            return new ArrayList<>();
+        List<VisitaMedicaLog> logs = new ArrayList<>();
+        File file = new File(LOGS_FILE);
+        
+        if (!file.exists()) {
+            return logs;
+        }
+        
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (!line.trim().isEmpty()) {
+                    VisitaMedicaLog log = stringToLog(line);
+                    if (log != null) {
+                        logs.add(log);
+                    }
+                }
+            }
+        }
+        return logs;
+    }
+    
+    private String visitaToString(VisitaMedica visita) {
+        return visita.getIdVisita() + "|" +
+               visita.getNomPacient() + "|" +
+               visita.getNomMetge() + "|" +
+               visita.getData().format(dateFormatter) + "|" +
+               visita.getDiagnostic();
+    }
+    
+    private VisitaMedica stringToVisita(String str) {
+        try {
+            String[] parts = str.split("\\|");
+            if (parts.length != 5) return null;
+            
+            VisitaMedica visita = new VisitaMedica();
+            visita.setIdVisita(Integer.parseInt(parts[0]));
+            visita.setNomPacient(parts[1]);
+            visita.setNomMetge(parts[2]);
+            visita.setData(LocalDate.parse(parts[3], dateFormatter));
+            visita.setDiagnostic(parts[4]);
+            
+            return visita;
+        } catch (Exception e) {
+            return null;
         }
     }
-}
-
-class LocalDateAdapter implements com.google.gson.JsonSerializer<LocalDate>, com.google.gson.JsonDeserializer<LocalDate> {
-    private final DateTimeFormatter formatter = DateTimeFormatter.ISO_LOCAL_DATE;
     
-    @Override
-    public com.google.gson.JsonElement serialize(LocalDate src, java.lang.reflect.Type typeOfSrc,
-            com.google.gson.JsonSerializationContext context) {
-        return new com.google.gson.JsonPrimitive(formatter.format(src));
+    private String logToString(VisitaMedicaLog log) {
+        return log.getAlgoritme() + "|" +
+               log.getAccio() + "|" +
+               visitaToString(log.getVisitaMedica());
     }
     
-    @Override
-    public LocalDate deserialize(com.google.gson.JsonElement json, java.lang.reflect.Type typeOfT,
-            com.google.gson.JsonDeserializationContext context) throws com.google.gson.JsonParseException {
-        return LocalDate.parse(json.getAsString(), formatter);
+    private VisitaMedicaLog stringToLog(String str) {
+        try {
+            String[] parts = str.split("\\|", 3);
+            if (parts.length != 3) return null;
+            
+            VisitaMedica visita = stringToVisita(parts[2]);
+            if (visita == null) return null;
+            
+            return new VisitaMedicaLog(parts[0], parts[1], visita);
+        } catch (Exception e) {
+            return null;
+        }
     }
 }
